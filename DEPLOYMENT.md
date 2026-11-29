@@ -1,7 +1,7 @@
 # Deploy the synthetic banking demo
 
 This setup hosts the Java backend on Render, PostgreSQL on Neon, and the
-Angular frontend on Cloudflare Pages. Use synthetic data and test passwords.
+Angular frontend on Cloudflare Workers Static Assets or Pages. Use synthetic data and test passwords.
 It is a learning environment; it is not a production banking system.
 
 ## Backend: Render
@@ -23,7 +23,7 @@ is unnecessary when one already exists.
 | `SPRING_DATASOURCE_PASSWORD` | The database password; enter directly in Render |
 | `SERVER_PORT` | `10000` |
 | `JAVA_TOOL_OPTIONS` | `-Xmx256m` |
-| `CORS_ALLOWED_ORIGINS` | Your exact frontend origin, e.g. `https://my-bank.pages.dev` |
+| `CORS_ALLOWED_ORIGINS` | Your exact Cloudflare frontend origin |
 
 Use the actual database name from Neon if it differs from `neondb`. The hostname
 may include `-pooler`; preserve the complete hostname. Do not put the username
@@ -34,7 +34,7 @@ supports that option. The URL above enables TLS with `sslmode=require`.
 `PORT` is also supported; an explicit `SERVER_PORT` overrides it. Docker's
 `EXPOSE 8080` is metadata and does not override the actual server port.
 `CORS_ALLOWED_ORIGINS` accepts comma-separated exact origins without trailing
-slashes. Initially it defaults to local development origins. Add the Pages
+slashes. Initially it defaults to local development origins. Add the Cloudflare
 production origin after Cloudflare assigns it, then redeploy the backend.
 
 The application creates/updates its demo tables using Hibernate on startup.
@@ -47,7 +47,35 @@ A `200` with `status: UP` confirms the API is running. This is a liveness
 endpoint, not a continuous database connectivity probe. Register a test
 customer and verify a row in `auth` and `account` to check database access.
 
-## Frontend: Cloudflare Pages
+## Frontend: Cloudflare Workers Static Assets
+
+The current dashboard's GitHub import flow creates a Workers project. It can
+serve this application's compiled frontend directly using the committed
+`bank-app-frontend/wrangler.jsonc`; no application server runs on Cloudflare.
+
+| Setting | Value |
+| --- | --- |
+| Project name | `banking-chatbot-secure` (matches `wrangler.jsonc`) |
+| Production branch | `main` |
+| Root directory | `bank-app-frontend` |
+| Build command | `npm run build:cloudflare` |
+| Deploy command | `npx wrangler deploy` |
+| Environment variable `NODE_VERSION` | `22` |
+| Environment variable `API_BASE_URL` | `https://banking-chatbot-secure.onrender.com` |
+
+Wrangler is installed as a locked development dependency. The configuration
+uploads `dist/bank-app-frontend` as static assets and enables Angular SPA
+routing, including refreshes of `/login` and `/dashboard`. Requests served as
+static assets are free; this setup does not include Worker application code.
+
+Use the resulting `https://<worker>.<subdomain>.workers.dev` origin as Render's
+`CORS_ALLOWED_ORIGINS`, then redeploy the backend. Copy the actual Cloudflare
+URL rather than guessing the account subdomain.
+
+`npm run check:cloudflare` validates the built asset configuration without
+deploying it. Build the frontend first and provide `API_BASE_URL`.
+
+## Alternative frontend: Cloudflare Pages
 
 Connect your GitHub fork to **Pages**, then use:
 
@@ -57,7 +85,7 @@ Connect your GitHub fork to **Pages**, then use:
 | Root directory | `bank-app-frontend` |
 | Build command | `npm run build:cloudflare` |
 | Build output directory | `dist/bank-app-frontend` |
-| Environment variable `NODE_VERSION` | `18.20.8` |
+| Environment variable `NODE_VERSION` | `22` |
 | Environment variable `API_BASE_URL` | Your HTTPS Render origin, without `/api` |
 
 Example `API_BASE_URL`: `https://my-bank-backend.onrender.com`.
@@ -71,9 +99,9 @@ is no localhost API address in the production configuration, and services add
 `/api` exactly once. Pages supplies the SPA fallback for `/login`, `/dashboard`,
 and other Angular routes when there is no top-level `404.html`.
 
-Node 18 is pinned to build this legacy Angular 15 demo. Both are out of support;
-upgrading the framework/build toolchain is a separate prerequisite for a
-maintained production application.
+Node 22 is used by the deployment toolchain. This inherited Angular 15
+application is out of support; upgrading Angular remains a separate
+prerequisite for a maintained production application.
 
 The preparation-time dependency audit found 12 production advisories (4 high
 and 8 moderate), with major Angular/NgRx upgrades proposed by npm. The full
@@ -85,7 +113,7 @@ build is not a dependency security clearance.
 
 1. Confirm Render deployed the commit containing these changes.
 2. Confirm `/api/health` returns `200` and the four banking tables exist in Neon.
-3. Open the Pages site and register two synthetic customers.
+3. Open the Cloudflare site and register two synthetic customers.
 4. Log in, read the account balance, and open notifications. Refresh the page.
 5. Check the browser Network tab: requests must go to your Render hostname.
 6. Confirm one customer receives `403` when requesting the other customer's

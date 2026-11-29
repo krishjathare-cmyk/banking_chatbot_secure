@@ -1,6 +1,6 @@
 # Bank Application
 
-For the Render backend, Neon database, and Cloudflare Pages frontend setup,
+For the Render backend, Neon database, and Cloudflare Workers/Pages frontend setup,
 see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Project Overview

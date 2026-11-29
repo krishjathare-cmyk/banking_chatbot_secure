@@ -4,7 +4,7 @@ const { join } = require('node:path');
 // Public browser configuration only. Database credentials never belong here.
 const value = process.env.API_BASE_URL;
 if (!value) {
-  throw new Error('Set API_BASE_URL in Cloudflare Pages to the HTTPS Render backend origin, without /api.');
+  throw new Error('Set API_BASE_URL in the Cloudflare build settings to the HTTPS Render backend origin, without /api.');
 }
 const backend = new URL(value);
 if (backend.protocol !== 'https:' || backend.pathname !== '/' || backend.search || backend.hash || backend.username || backend.password) {
