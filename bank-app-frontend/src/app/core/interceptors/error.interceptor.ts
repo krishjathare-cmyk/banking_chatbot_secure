@@ -17,8 +17,8 @@ export class ErrorInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        if ([401, 403].includes(error.status)) {
-          // Auto logout if 401 Unauthorized or 403 Forbidden response returned from api
+        if (error.status === 401 && !request.url.endsWith('/api/auth/logout')) {
+          // Invalid credentials end the session; an ownership denial does not.
           this.authService.logout();
         }
         const errorMessage = error.error?.message || error.statusText;
@@ -26,4 +26,4 @@ export class ErrorInterceptor implements HttpInterceptor {
       })
     );
   }
-} 
+}

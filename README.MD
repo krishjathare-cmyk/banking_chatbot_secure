@@ -1,5 +1,8 @@
 # Bank Application
 
+For the Render backend, Neon database, and Cloudflare Pages frontend setup,
+see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Project Overview
 A full-stack banking application built with Spring Boot (backend) and Angular (frontend) that provides essential banking functionalities including account management, fund transfers, transaction history, and notifications.
 
@@ -10,7 +13,7 @@ A full-stack banking application built with Spring Boot (backend) and Angular (f
 - Fund transfers between accounts
 - Transaction history
 - Notifications system
-- API documentation with Swagger
+- Public API health check
 
 ## Tech Stack
 
@@ -23,14 +26,14 @@ A full-stack banking application built with Spring Boot (backend) and Angular (f
 - Maven
 
 ### Frontend
-- Angular 14
+- Angular 15
 - TypeScript
-- Angular Material
+- Bootstrap 5
 - NgRx for state management
 
 ## Running with Docker
 
-The application is fully dockerized with separate containers for the frontend, backend, and database.
+The frontend and backend have Dockerfiles. The PostgreSQL connection is supplied through environment variables; see the deployment guide for Neon.
 
 ### Prerequisites
 - Docker and Docker Compose installed
@@ -62,7 +65,7 @@ docker-compose -f docker-compose.dev.yml down
 ### Accessing the Application
 - Frontend: http://localhost:80 (Production) or http://localhost:4200 (Development)
 - Backend API: http://localhost:8080
-- Swagger UI: http://localhost:8080/swagger-ui.html
+- Health check: http://localhost:8080/api/health
 
 ## Local Development
 
@@ -98,9 +101,9 @@ docker-compose up -d
 - Check database compatibility if notifications fail
 
 ### Authentication Issues
-- Default admin user: admin/admin123
+- Register a synthetic user before logging in; an administrator is not automatically seeded
 - New user accounts are created with regular user privileges
-- JWT tokens expire after 24 hours
+- The demo uses HTTP Basic authentication; hosted API traffic must use HTTPS
 
 ## Contributing
 Please read the CONTRIBUTING.md file for details on our code of conduct and the process for submitting pull requests.

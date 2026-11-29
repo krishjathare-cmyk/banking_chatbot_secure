@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local secrets and verification output ###
+.env
+.env.*
+!.env.example
+.local-tools/
+*.log

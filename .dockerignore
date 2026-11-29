@@ -1,0 +1,8 @@
+.git
+.github
+.env
+.env.*
+target
+bank-app-frontend
+*.log
+.local-tools

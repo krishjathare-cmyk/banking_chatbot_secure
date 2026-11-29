@@ -47,7 +47,7 @@ public class NotificationController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
         
-        if (!username.equals("ADMIN")) {
+        if (!isAdmin(auth)) {
             throw new AccessDeniedException("Only admins can view all notifications");
         }
         
@@ -124,7 +124,7 @@ public class NotificationController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
         
-        if (!username.equals(recipient) && !username.equals("ADMIN")) {
+        if (!username.equals(recipient) && !isAdmin(auth)) {
             throw new AccessDeniedException("Access denied");
         }
     }
@@ -136,8 +136,13 @@ public class NotificationController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
         
-        if (!notification.getRecipient().equals(username) && !username.equals("ADMIN")) {
+        if (!notification.getRecipient().equals(username) && !isAdmin(auth)) {
             throw new AccessDeniedException("Access denied");
         }
     }
-} 
+
+    private boolean isAdmin(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+            .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+    }
+}

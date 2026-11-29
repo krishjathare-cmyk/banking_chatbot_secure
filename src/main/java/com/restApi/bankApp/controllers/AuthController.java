@@ -6,6 +6,7 @@ import com.restApi.bankApp.entities.Auth;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,6 +25,7 @@ public class AuthController {
     private NotificationService notificationService;
 
     @GetMapping("/users")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getAllUsers() {
         List<Auth> users = authService.getAllUsers();
         return ResponseEntity.ok(users);
@@ -86,6 +88,7 @@ public class AuthController {
     }
 
     @GetMapping("/user/{username}")
+    @PreAuthorize("hasRole('ADMIN') or #username == authentication.name")
     public ResponseEntity<?> getUserByUsername(@PathVariable String username) {
         Optional<Auth> auth = authService.getAuthByUsername(username);
         return auth.map(ResponseEntity::ok)
@@ -93,6 +96,7 @@ public class AuthController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateAuth(@PathVariable int id, @RequestBody Auth auth) {
         try {
             auth.setId(id); // Ensure the ID matches the path variable
@@ -103,6 +107,7 @@ public class AuthController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteAuth(@PathVariable int id) {
         try {
             authService.deleteAuth(id);
@@ -129,4 +134,4 @@ public class AuthController {
             return ResponseEntity.badRequest().body("Error during logout: " + e.getMessage());
         }
     }
-} 
+}

@@ -19,7 +19,6 @@ export class AuthService {
   ) {
     // Initialize from localStorage
     const storedUser = localStorage.getItem('currentUser');
-    console.log('AuthService - stored user:', storedUser);
     
     this.currentUserSubject = new BehaviorSubject<User | null>(
       storedUser ? JSON.parse(storedUser) : null
@@ -29,7 +28,6 @@ export class AuthService {
 
   public get currentUserValue(): User | null {
     const user = this.currentUserSubject.value;
-    console.log('AuthService.currentUserValue called, returning:', user);
     return user;
   }
 
@@ -75,4 +73,4 @@ export class AuthService {
         }
       });
   }
-} 
+}

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of, timer } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
@@ -37,7 +37,7 @@ export class NotificationService {
     console.log('Getting notifications for user:', recipient);
     
     // Direct API call that returns the Observable for NgRx
-    return this.http.get<Notification[]>(`${environment.apiUrl}/api/notifications/get-by-username?username=${recipient}`)
+    return this.http.get<Notification[]>(`${environment.apiUrl}/api/notifications/recipient/${encodeURIComponent(recipient)}`)
       .pipe(
         tap(notifications => {
           console.log('API returned notifications:', notifications);
@@ -61,16 +61,8 @@ export class NotificationService {
   }
 
   sendNotification(recipient: string, subject: string, content: string): Observable<any> {
-    const params = new HttpParams()
-      .set('recipient', recipient)
-      .set('subject', subject)
-      .set('content', content);
-    
-    return this.http.post<any>(
-      `${environment.apiUrl}/api/notifications/send`, 
-      null,
-      { params }
-    );
+    return this.http.post(`${environment.apiUrl}/api/notifications/send`,
+      { recipient, subject, content }, { responseType: 'text' });
   }
 
   // Legacy method kept for backward compatibility
@@ -85,7 +77,7 @@ export class NotificationService {
       const recipient = currentUser.username;
       console.log('Loading notifications for:', recipient);
       
-      this.http.get<Notification[]>(`${environment.apiUrl}/api/notifications/get-by-username?username=${recipient}`)
+      this.http.get<Notification[]>(`${environment.apiUrl}/api/notifications/recipient/${encodeURIComponent(recipient)}`)
         .pipe(
           catchError(error => {
             console.error('Error loading notifications:', error);
@@ -145,9 +137,8 @@ export class NotificationService {
     
     console.log('Marking all notifications as read for:', currentUser.username);
     return this.http.put<void>(
-      `${environment.apiUrl}/api/notifications/read-all`, 
-      null,
-      { params: new HttpParams().set('recipient', currentUser.username) }
+      `${environment.apiUrl}/api/notifications/read-all/${encodeURIComponent(currentUser.username)}`,
+      {}
     );
   }
 
@@ -155,4 +146,4 @@ export class NotificationService {
     console.log('Deleting notification:', id);
     return this.http.delete<void>(`${environment.apiUrl}/api/notifications/${id}`);
   }
-} 
+}

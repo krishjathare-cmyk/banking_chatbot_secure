@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:cloudflare": "npm run build -- --configuration production && node scripts/write-deploy-config.cjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

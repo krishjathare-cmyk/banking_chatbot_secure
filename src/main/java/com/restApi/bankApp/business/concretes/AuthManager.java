@@ -40,22 +40,17 @@ public class AuthManager implements AuthService {
             throw new RuntimeException("Email is already registered");
         }
 
-        // Create account if not provided
-        if (auth.getAccount() == null) {
-            Account newAccount = new Account();
-            newAccount.setAccountHolderName(auth.getUsername());
-            newAccount.setBalance(5000.0);
-            auth.setAccount(accountService.createAccount(newAccount, this.getClass().getName()));
-        }
+        // Registration always creates a fresh, server-owned identity and account.
+        auth.setId(0);
+        auth.setRole("USER");
+        Account newAccount = new Account();
+        newAccount.setAccountHolderName(auth.getUsername());
+        newAccount.setBalance(5000.0);
+        auth.setAccount(accountService.createAccount(newAccount, AuthManager.class.getName()));
 
         // Encode password before saving
         auth.setPassword(passwordEncoder.encode(auth.getPassword()));
         
-        // Set default role if not specified
-        if (auth.getRole() == null || auth.getRole().isEmpty()) {
-            auth.setRole("USER");
-        }
-
         // Save the auth entity
         Auth savedAuth = authRepository.save(auth);
 
@@ -151,24 +146,25 @@ public class AuthManager implements AuthService {
         Auth existingAuth = getAuthById(auth.getId())
                 .orElseThrow(() -> new RuntimeException("Auth not found"));
 
-        // If updating username, check availability
-        if (!auth.getUsername().equals(existingAuth.getUsername()) 
-            && !isUsernameAvailable(auth.getUsername())) {
-            throw new RuntimeException("Username is already taken");
+        if (auth.getUsername() != null && !auth.getUsername().equals(existingAuth.getUsername())) {
+            if (!isUsernameAvailable(auth.getUsername())) {
+                throw new RuntimeException("Username is already taken");
+            }
+            existingAuth.setUsername(auth.getUsername());
+            if (existingAuth.getAccount() != null) {
+                existingAuth.getAccount().setAccountHolderName(auth.getUsername());
+            }
         }
-
-        // If updating email, check availability
-        if (!auth.getEmail().equals(existingAuth.getEmail()) 
-            && !isEmailAvailable(auth.getEmail())) {
-            throw new RuntimeException("Email is already registered");
+        if (auth.getEmail() != null && !auth.getEmail().equals(existingAuth.getEmail())) {
+            if (!isEmailAvailable(auth.getEmail())) {
+                throw new RuntimeException("Email is already registered");
+            }
+            existingAuth.setEmail(auth.getEmail());
         }
-
-        // If updating password, encode it
-        if (!auth.getPassword().equals(existingAuth.getPassword())) {
-            auth.setPassword(passwordEncoder.encode(auth.getPassword()));
+        if (auth.getPassword() != null && !auth.getPassword().isBlank()) {
+            existingAuth.setPassword(passwordEncoder.encode(auth.getPassword()));
         }
-
-        return authRepository.save(auth);
+        return authRepository.save(existingAuth);
     }
 
     @Override
@@ -209,4 +205,4 @@ public class AuthManager implements AuthService {
     public List<Auth> getAllUsers() {
         return authRepository.findAll();
     }
-} 
+}

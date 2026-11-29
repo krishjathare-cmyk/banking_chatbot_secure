@@ -81,7 +81,7 @@ public class AccountController {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             String username = auth.getName();
             
-            if (!"ADMIN".equals(username)) {
+            if (auth.getAuthorities().stream().noneMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))) {
                 return ResponseEntity.status(403).body("Access denied. Only admins can update all balances.");
             }
             
@@ -91,4 +91,4 @@ public class AccountController {
             return ResponseEntity.badRequest().body("Failed to update account balances: " + e.getMessage());
         }
     }
-} 
+}
