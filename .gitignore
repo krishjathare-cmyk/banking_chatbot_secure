@@ -40,3 +40,8 @@ build/
 *.log
 .wrangler/
 .wrangler-check/
+
+.cloudflare/
+
+__pycache__/
+*.py[cod]

@@ -1,141 +1,86 @@
-# Deploy the synthetic banking demo
+# Deploy and upgrade the bank simulation
 
-This setup hosts the Java backend on Render, PostgreSQL on Neon, and the
-Angular frontend on Cloudflare Workers Static Assets or Pages. Use synthetic data and test passwords.
-It is a learning environment; it is not a production banking system.
+The frontend runs on Cloudflare Workers with static assets and a small same-origin API gateway. Java remains on Render; PostgreSQL remains on Neon. No AI service is included.
 
-## Backend: Render
+## Existing hosted installation
 
-Use your GitHub fork, branch `main`, repository root, runtime **Docker**, and
-the **Free** instance type. Dockerfile path: `./Dockerfile`. Health check:
-`/api/health`. Keep the default Docker command. The Docker build compiles the
-application and runs its tests against an isolated H2 database; it does not
-need Neon credentials during the build.
+This release changes authentication and monetary storage. The new frontend and backend must be deployed together. Old Basic-auth clients need to adopt the new login response and Bearer sessions.
 
-For an existing Render service, update its Environment settings. `render.yaml`
-also provides a Blueprint for creating a new service; creating a second service
-is unnecessary when one already exists.
+1. Snapshot or branch the Neon database before changes.
+2. Review and test database/upgrade-money.sql on a copy. It checks legacy balances/transactions and case-insensitive identities, rounds old floating-point amounts to numeric(19,2), and preserves all rows and IDs.
+3. With the old backend stopped, apply that script to the intended demo database. Do not execute old balance-reset SQL.
+4. Deploy the new backend, retaining existing datasource secrets. The new product tables are added by Hibernate update, and six fictional catalogue entries are inserted only if their codes do not already exist. Existing customers and transfers remain.
+5. Deploy the new frontend using the settings below. Refresh old browser tabs; the old password-containing localStorage entry is removed.
+6. Verify existing demo sign-in, a card workflow, transfer, loan quote and logout revocation.
 
-| Environment variable | Value |
-| --- | --- |
-| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<neon-host>:5432/neondb?sslmode=require` |
-| `SPRING_DATASOURCE_USERNAME` | The role shown in Neon Connect, such as `neondb_owner` |
-| `SPRING_DATASOURCE_PASSWORD` | The database password; enter directly in Render |
-| `SERVER_PORT` | `10000` |
-| `JAVA_TOOL_OPTIONS` | `-Xmx256m` |
-| `CORS_ALLOWED_ORIGINS` | Your exact Cloudflare frontend origin |
+The code does not execute this script against Neon automatically. No remote database migration or cloud deployment occurs during local verification.
 
-Use the actual database name from Neon if it differs from `neondb`. The hostname
-may include `-pooler`; preserve the complete hostname. Do not put the username
-and password inside the JDBC URL. For JDBC, Neon's optional `channel_binding`
-parameter is spelled `channelBinding`; it requires a driver version that
-supports that option. The URL above enables TLS with `sslmode=require`.
-
-`PORT` is also supported; an explicit `SERVER_PORT` overrides it. Docker's
-`EXPOSE 8080` is metadata and does not override the actual server port.
-`CORS_ALLOWED_ORIGINS` accepts comma-separated exact origins without trailing
-slashes. Initially it defaults to local development origins. Add the Cloudflare
-production origin after Cloudflare assigns it, then redeploy the backend.
-
-The application creates/updates its demo tables using Hibernate on startup.
-Flyway is disabled; the old SQL migrations are not automatically executed.
-The PostgreSQL role must be allowed to create the demo tables. Do not use
-`create` or `create-drop` against the hosted database.
-
-After deployment, open `https://<render-service>.onrender.com/api/health`.
-A `200` with `status: UP` confirms the API is running. This is a liveness
-endpoint, not a continuous database connectivity probe. Register a test
-customer and verify a row in `auth` and `account` to check database access.
-
-## Frontend: Cloudflare Workers Static Assets
-
-The current dashboard's GitHub import flow creates a Workers project. It can
-serve this application's compiled frontend directly using the committed
-`bank-app-frontend/wrangler.jsonc`; no application server runs on Cloudflare.
+## Render backend
 
 | Setting | Value |
 | --- | --- |
-| Project name | `banking-chatbot-secure` (matches `wrangler.jsonc`) |
-| Production branch | `main` |
-| Root directory | `bank-app-frontend` |
-| Build command | `npm run build:cloudflare` |
-| Deploy command | `npx wrangler deploy` |
-| Environment variable `NODE_VERSION` | `22` |
-| Environment variable `API_BASE_URL` | `https://banking-chatbot-secure.onrender.com` |
+| Runtime | Docker |
+| Root directory | Repository root |
+| Dockerfile | ./Dockerfile |
+| Health check | /api/health |
+| SERVER_PORT | 10000 |
+| JAVA_TOOL_OPTIONS | -Xmx256m |
+| SPRING_DATASOURCE_URL | jdbc:postgresql://<neon-host>:5432/<database>?sslmode=require |
+| SPRING_DATASOURCE_USERNAME | Neon role |
+| SPRING_DATASOURCE_PASSWORD | Enter directly in Render |
+| CORS_ALLOWED_ORIGINS | Exact trusted frontend origin, without a trailing slash |
 
-Wrangler is installed as a locked development dependency. The configuration
-uploads `dist/bank-app-frontend` as static assets and enables Angular SPA
-routing, including refreshes of `/login` and `/dashboard`. Requests served as
-static assets are free; this setup does not include Worker application code.
+Optional environment variables: APP_DEMO_ENABLED=false disables explicit sample portfolio, synthetic purchases and loan decisions. APP_SECURITY_SESSION_MINUTES changes the direct API session duration; the hosted cookie is capped at 30 minutes. SPRINGDOC_API_DOCS_ENABLED=false hides the public OpenAPI document.
 
-Use the resulting `https://<worker>.<subdomain>.workers.dev` origin as Render's
-`CORS_ALLOWED_ORIGINS`, then redeploy the backend. Copy the actual Cloudflare
-URL rather than guessing the account subdomain.
+The gateway strips the browser Origin before its server-to-server request, so hosted browser calls are same-origin. Keep strict CORS for any direct browser access to Render. The backend accepts Bearer headers and does not use browser authentication cookies.
 
-`npm run check:cloudflare` validates the built asset configuration without
-deploying it. Build the frontend first and provide `API_BASE_URL`.
+The Docker build runs the backend tests against isolated H2. It never needs a Neon password. Existing BCrypt hashes work; successful logins upgrade older BCrypt costs.
 
-## Alternative frontend: Cloudflare Pages
+## Cloudflare frontend
 
-Connect your GitHub fork to **Pages**, then use:
+Use the existing banking-chatbot-secure Worker project.
 
 | Setting | Value |
 | --- | --- |
-| Production branch | `main` |
-| Root directory | `bank-app-frontend` |
-| Build command | `npm run build:cloudflare` |
-| Build output directory | `dist/bank-app-frontend` |
-| Environment variable `NODE_VERSION` | `22` |
-| Environment variable `API_BASE_URL` | Your HTTPS Render origin, without `/api` |
+| Branch | main |
+| Root directory | bank-app-frontend |
+| Build command | npm run build:cloudflare |
+| Deploy command | npx wrangler deploy |
+| Build variable NODE_VERSION | 22.22.3 or a compatible newer Node 22 release |
+| Build variable API_BASE_URL | https://banking-chatbot-secure.onrender.com |
 
-Example `API_BASE_URL`: `https://my-bank-backend.onrender.com`.
-This address is public browser configuration. Database credentials belong only
-in Render. The build fails with a clear error when the API origin is missing,
-contains credentials, or includes an API path. The generated
-`assets/config.js` supplies the address to the browser before Angular starts.
+API_BASE_URL is the PUBLIC backend origin, not a secret and not a database URL. The build generates the gateway's fixed upstream configuration. Browser assets use relative /api paths and never receive the raw login token.
 
-The production build replaces the development environment correctly. There
-is no localhost API address in the production configuration, and services add
-`/api` exactly once. Pages supplies the SPA fallback for `/login`, `/dashboard`,
-and other Angular routes when there is no top-level `404.html`.
+Wrangler uploads the Angular assets and src/worker.js. Only /api/* invokes the Worker first. Static files and SPA routes remain asset-served. Static-only Pages deployment is not interchangeable with this setup because the HttpOnly session gateway is required.
 
-Node 22 is used by the deployment toolchain. This inherited Angular 15
-application is out of support; upgrading Angular remains a separate
-prerequisite for a maintained production application.
+The gateway:
+- Restricts writes to same-origin JSON browser requests.
+- Forwards the HttpOnly cookie as a Bearer header to the fixed bank API.
+- Removes the token from login JSON and clears the cookie on logout, password change or 401.
+- Prevents credential forwarding to redirects and suppresses sensitive response caching.
 
-The preparation-time dependency audit found 12 production advisories (4 high
-and 8 moderate), with major Angular/NgRx upgrades proposed by npm. The full
-dependency tree also includes vulnerable build tooling. No forced major
-dependency update was applied to this inherited application. A successful demo
-build is not a dependency security clearance.
+Dynamic API proxy requests count toward the Workers plan's request/CPU limits; static assets have separate free handling. See [Cloudflare billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). No paid plan or domain is provisioned by this repository.
 
-## Verify the deployment
+## Local development and review
 
-1. Confirm Render deployed the commit containing these changes.
-2. Confirm `/api/health` returns `200` and the four banking tables exist in Neon.
-3. Open the Cloudflare site and register two synthetic customers.
-4. Log in, read the account balance, and open notifications. Refresh the page.
-5. Check the browser Network tab: requests must go to your Render hostname.
-6. Confirm one customer receives `403` when requesting the other customer's
-   account or notifications; unauthenticated protected requests receive `401`.
+Docker Compose runs PostgreSQL, the Java backend and a Node preview of the same gateway in separate containers. The database is not exposed on a host port. Copy .env.example to .env and set LOCAL_DB_PASSWORD, then:
 
-The app still uses HTTP Basic authentication over HTTPS. Its demo frontend
-keeps the Basic credential in local storage. Logging out clears that browser's
-copy; it does not revoke credentials held elsewhere. Rate limiting, production
-authentication/session design, dependency upgrades, monetary precision,
-concurrent transfer correctness, backups, and versioned migrations remain
-required work before real banking use. Free Render services also sleep when
-idle and do not provide horizontal scaling.
+    docker compose up --build -d
 
-## Local build check
+Default UI: http://localhost:8081. Direct API: http://localhost:8080. Use localhost for the UI so the secure host-only preview cookie works. For remote/custom hostnames use HTTPS and configure PUBLIC_ORIGIN for the local preview server.
 
-Run `docker build -t bank-a-backend .` from the repository root. This runs the
-unit and HTTP/database integration tests. Tests never write to Neon.
+For Angular hot reload, run npm ci and npm start inside bank-app-frontend while the local backend listens on 8080. This development proxy uses a memory-only token, so refreshing requires a new sign-in. It does not weaken the hosted HttpOnly flow.
 
-To verify the Cloudflare build using the compatible Node environment:
+Backend checks:
 
-```powershell
-docker build --target build --build-arg API_BASE_URL=https://example-backend.onrender.com -t bank-a-frontend-check ./bank-app-frontend
-```
+    docker build -t bank-a-backend-check .
 
-Do not commit `.env` files, database passwords, or generated build outputs.
+Frontend checks:
+
+    docker build -t bank-a-frontend-check ./bank-app-frontend
+
+The frontend image build compiles Angular, runs gateway tests and validates Wrangler without publishing.
+
+## Deployment boundaries
+
+Free-tier hosting is for this demo. It does not provide production banking availability, horizontal scaling, backups or distributed rate limiting. OIDC/MFA, real financial integrations and a full versioned schema migration strategy remain separate work. See SECURITY.md for the precise scope.

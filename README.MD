@@ -1,232 +1,39 @@
-# Bank Application
+# SecureBank — synthetic banking workspace
 
-For the Render backend, Neon database, and Cloudflare Workers/Pages frontend setup,
-see [DEPLOYMENT.md](DEPLOYMENT.md).
+A Java 17 / Spring Boot 3.5.16 API and Angular 22 application for learning integrations against realistic, fictional banking workflows. This repository implements the bank application only. AI agents, orchestration and MCP tooling belong to your separate AI_chatbot project.
 
-## Project Overview
-A full-stack banking application built with Spring Boot (backend) and Angular (frontend) that provides essential banking functionalities including account management, fund transfers, transaction history, and notifications.
+## What customers can do
 
-## Features
+- View account balances, cash flow and paginated transaction history; transfer funds to another existing demo account.
+- Issue synthetic debit/credit cards, freeze/unfreeze them, set daily limits, simulate purchases and repay credit balances.
+- Compare loan products, calculate repayment estimates, apply, run a fictional affordability review and repay instalments.
+- Open term deposits, inspect maturity and projected interest, and close deposits with explicit early-closure rules.
+- Read versioned product terms, open/close support requests, read notifications and inspect their activity trail.
+- Change their password and sign out of revocable sessions.
 
-- User authentication and authorization
-- Account management
-- Fund transfers between accounts
-- Transaction history
-- Notifications system
-- Public API health check
+Every financial action has a review step in the UI. The API validates ownership, limits, state transitions and money precision, and uses idempotency receipts and database locks.
 
-## Tech Stack
+The hosted browser keeps its session in an HttpOnly cookie through a small Cloudflare gateway; the Java API uses expiring random Bearer tokens. Passwords and tokens are never persisted in browser localStorage/sessionStorage.
 
-### Backend
-- Java 17
-- Spring Boot 3.1.2
-- Spring Security
-- Spring Data JPA
-- PostgreSQL database
-- Maven
+## Run locally
 
-### Frontend
-- Angular 15
-- TypeScript
-- Bootstrap 5
-- NgRx for state management
+Copy .env.example to .env and choose a local-only database password, then run:
 
-## Running with Docker
+    docker compose up --build -d
 
-The frontend and backend have Dockerfiles. The PostgreSQL connection is supplied through environment variables; see the deployment guide for Neon.
+Open http://localhost:8081 and create a demo account. Each account begins with USD 5,000 in fictional funds. The database is local to Docker; it is not Neon.
 
-### Prerequisites
-- Docker and Docker Compose installed
+For a richer local dataset:
 
-### Production Mode
-```bash
-# Start all services
-docker-compose up -d
+    python scripts/seed_local_demo.py --base-url http://127.0.0.1:8080 --manifest .local-tools/demo-8080.json --execute
 
-# View logs
-docker-compose logs -f
+The script accepts loopback addresses only, defaults to a preview without --execute, and saves generated credentials under ignored .local-tools. It creates six customers, sixty transfers, cards, loans, savings and support records. Requests have stable keys so a retry does not duplicate successful actions.
 
-# Stop all services
-docker-compose down
-```
+## Reference
 
-### Development Mode
-```bash
-# Start all services in development mode
-docker-compose -f docker-compose.dev.yml up -d
+- [API contracts and simulation rules](docs/API.md)
+- [Security review and remaining limitations](SECURITY.md)
+- [Deployment and upgrade instructions](DEPLOYMENT.md)
+- [Validation results](docs/VALIDATION.md)
 
-# View logs
-docker-compose -f docker-compose.dev.yml logs -f
-
-# Stop all services
-docker-compose -f docker-compose.dev.yml down
-```
-
-### Accessing the Application
-- Frontend: http://localhost:80 (Production) or http://localhost:4200 (Development)
-- Backend API: http://localhost:8080
-- Health check: http://localhost:8080/api/health
-
-## Local Development
-
-### Backend Setup
-1. Install JDK 17
-2. Install PostgreSQL and create a database named `bankApp`
-3. Update `src/main/resources/application.properties` if needed
-4. Run the application:
-```bash
-./mvnw spring-boot:run
-```
-
-### Frontend Setup
-1. Install Node.js and npm
-2. Navigate to the frontend directory:
-```bash
-cd bank-app-frontend
-npm install
-npm start
-```
-
-## Troubleshooting
-
-### Database Issues
-- If you encounter database schema issues, try resetting the volumes:
-```bash
-docker-compose down -v
-docker-compose up -d
-```
-
-### Notification Service
-- The notification system requires proper configuration of message and content fields
-- Check database compatibility if notifications fail
-
-### Authentication Issues
-- Register a synthetic user before logging in; an administrator is not automatically seeded
-- New user accounts are created with regular user privileges
-- The demo uses HTTP Basic authentication; hosted API traffic must use HTTPS
-
-## Contributing
-Please read the CONTRIBUTING.md file for details on our code of conduct and the process for submitting pull requests.
-
-## License
-This project is licensed under the MIT License - see the LICENSE.md file for details.
-
-## Application Structure
-
-### Backend Structure
-```
-src/main/java/com/restApi/bankApp/
-├── business/               # Business logic layer
-│   ├── abstracts/          # Service interfaces
-│   └── concretes/          # Service implementations
-├── config/                 # Application configuration
-├── controllers/            # REST API endpoints
-├── dataAccess/             # Data repositories
-├── entities/               # Domain models/entities
-├── enums/                  # Enumeration types
-└── BankAppApplication.java # Application entry point
-```
-
-### Frontend Structure
-```
-bank-app-frontend/
-├── src/
-│   ├── app/
-│   │   ├── core/           # Core services and guards
-│   │   ├── features/       # Feature components
-│   │   ├── shared/         # Shared components and models
-│   │   └── app.module.ts   # Main module
-│   ├── assets/             # Static assets
-│   └── environments/       # Environment configurations
-├── angular.json            # Angular configuration
-└── package.json            # Dependencies
-```
-
-## API Endpoints
-
-### Authentication
-- POST `/api/auth/register` - Register new user
-- POST `/api/auth/login` - User login
-- GET `/api/auth/user/{username}` - Get user details
-
-### Accounts
-- GET `/api/accounts/{id}` - Get account details
-- POST `/api/accounts/{id}/deposit` - Make deposit
-- POST `/api/accounts/{id}/withdraw` - Make withdrawal
-
-### Transactions
-- POST `/api/transactions/transfer` - Transfer money
-- GET `/api/transactions/account/{accountId}` - Get account transactions
-- GET `/api/transactions/{transactionId}` - Get transaction details
-
-### Notifications
-- GET `/api/notifications` - Get all notifications (admin)
-- GET `/api/notifications/recipient/{recipient}` - Get user notifications
-- PUT `/api/notifications/{id}/read` - Mark notification as read
-- PUT `/api/notifications/read-all` - Mark all notifications as read
-- DELETE `/api/notifications/{id}` - Delete notification
-
-## Setup and Installation
-
-### Prerequisites
-- Java 17 or higher
-- Node.js and npm
-- PostgreSQL
-- Maven
-
-### Backend Setup
-1. Clone the repository:
-```bash
-git clone https://github.com/ozgucdlg/bankApp.git
-cd bankApp
-```
-
-2. Configure PostgreSQL:
-- Create database named 'bankApp'
-- Update `application.properties` with your database credentials
-
-3. Build and run the backend:
-```bash
-mvn clean install
-mvn spring-boot:run
-```
-
-### Frontend Setup
-1. Navigate to the frontend directory:
-```bash
-cd bank-app-frontend
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Run the development server:
-```bash
-ng serve
-```
-
-4. Open your browser and navigate to:
-```
-http://localhost:4200/
-```
-
-## Security Implementation
-- Authentication with Spring Security
-- Password encryption using BCrypt
-- Role-based authorization
-- Secure HTTP-only cookies
-- CORS configuration
-
-## Contributing
-1. Fork the repository
-2. Create feature branch
-3. Commit changes
-4. Push to branch
-5. Create Pull Request
-
-
-
-
-
+GET /api/openapi exposes the generated OpenAPI schema. GET /api/health is public liveness. The application is a simulation with fictional money and products, not a production banking or financial-advice system.

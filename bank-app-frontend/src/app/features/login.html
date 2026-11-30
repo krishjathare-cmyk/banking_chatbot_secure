@@ -1,0 +1,31 @@
+<div class="auth-layout">
+  <section class="auth-main">
+    <a class="brand" routerLink="/login"><span class="brand-mark">s</span>SecureBank<span class="brand-dot"></span></a>
+    <div class="auth-form-wrap">
+      <p class="eyebrow"><span class="small-dot"></span> YOUR EVERYDAY, MADE EASIER</p>
+      <h1>{{register ? 'A fresh start\nfor your finances.' : 'Good to see\nyou again.'}}</h1>
+      <p class="auth-subtitle">{{register ? 'Create a demo account and explore your banking workspace.' : 'Sign in to see the bigger picture of your money.'}}</p>
+      @if(expired) { <div class="info-box">Your session ended. Sign in to continue.</div> }
+      @if(error()) { <div class="error-box" role="alert">{{error()}}</div> }
+      <form #authForm="ngForm" (ngSubmit)="submit()">
+        <label for="username">Username</label><input id="username" name="username" [(ngModel)]="username" required minlength="3" maxlength="40" autocomplete="username" placeholder="Your username" [disabled]="busy()">
+        @if(register) { <label for="email">Email address</label><input id="email" type="email" name="email" [(ngModel)]="email" required email maxlength="254" autocomplete="email" placeholder="you@example.com" [disabled]="busy()"> }
+        <label for="password">Password</label><div class="password-input"><input id="password" name="password" [type]="showPassword() ? 'text' : 'password'" [(ngModel)]="password" required [minlength]="register ? 12 : 1" maxlength="72" [autocomplete]="register ? 'new-password' : 'current-password'" placeholder="Enter your password" [disabled]="busy()"><button type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">{{showPassword() ? 'Hide' : 'Show'}}</button></div>
+        @if(register) { <small class="field-hint">Use at least 12 characters; maximum 72 UTF-8 bytes.</small><label for="repeatPassword">Confirm password</label><input id="repeatPassword" name="repeatPassword" type="password" [(ngModel)]="repeatPassword" required autocomplete="new-password" [disabled]="busy()"> }
+        <button class="button primary auth-submit" type="submit" [disabled]="authForm.invalid || busy()">{{busy() ? 'Connecting…' : register ? 'Create demo account' : 'Sign in securely'}}<span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="auth-switch">{{register ? 'Already have an account?' : 'New to this workspace?'}} <a [routerLink]="register ? '/login' : '/register'">{{register ? 'Sign in' : 'Create a demo account'}} ↗</a></p>
+      <div class="auth-note"><span aria-hidden="true">◇</span><span>Simulated banking, with fictional funds.<br>Use test details when creating your account.</span></div>
+    </div>
+    <footer class="auth-footer"><span>© 2026 SecureBank</span><span>Built for exploration.</span></footer>
+  </section>
+  <aside class="auth-art">
+    <div class="art-top"><span class="pill pale">A LITTLE MORE CLARITY</span><span>01 — EVERYDAY BANKING</span></div>
+    <h2>Your day.<br>Your plans.<br><em>Your possibilities.</em></h2>
+    <p>One thoughtful space for your accounts,<br>cards, savings and what comes next.</p>
+    <div class="art-orbit"></div>
+    <div class="art-bank-card"><div class="art-card-brand">SecureBank <span>↗</span></div><div class="chip"></div><div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2048</div><div class="card-bottom"><span>EVERYDAY DEMO</span><span>DEBIT</span></div></div>
+    <div class="art-balance"><span class="round-icon">↗</span><div><small>A fresh start</small><strong>$5,000.00</strong><span>Your opening demo balance</span></div><span class="art-check">✓</span></div>
+    <div class="art-bottom"><span class="small-dot"></span> MAKE ROOM FOR WHAT MATTERS.</div>
+  </aside>
+</div>

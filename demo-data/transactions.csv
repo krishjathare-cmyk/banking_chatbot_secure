@@ -1,0 +1,51 @@
+index,from_username,to_username,amount,description,transaction_id,timestamp,status
+1,demo_alex_01ca5efe,demo_maya_01ca5efe,12.00,[agent-demo:01ca5efe:001] Groceries reimbursement,1,2026-11-29T11:17:29.828152,COMPLETED
+2,demo_maya_01ca5efe,demo_sam_01ca5efe,49.19,[agent-demo:01ca5efe:002] Rent share,2,2026-11-29T11:17:31.72785,COMPLETED
+3,demo_sam_01ca5efe,demo_nina_01ca5efe,86.38,[agent-demo:01ca5efe:003] Utilities contribution,3,2026-11-29T11:17:32.932453,COMPLETED
+4,demo_nina_01ca5efe,demo_omar_01ca5efe,123.57,[agent-demo:01ca5efe:004] Dinner split,4,2026-11-29T11:17:33.925569,COMPLETED
+5,demo_omar_01ca5efe,demo_alex_01ca5efe,160.76,[agent-demo:01ca5efe:005] Travel reimbursement,5,2026-11-29T11:17:34.637043,COMPLETED
+6,demo_alex_01ca5efe,demo_sam_01ca5efe,197.95,[agent-demo:01ca5efe:006] Rent share,6,2026-11-29T11:17:35.543468,COMPLETED
+7,demo_maya_01ca5efe,demo_nina_01ca5efe,234.14,[agent-demo:01ca5efe:007] Utilities contribution,7,2026-11-29T11:17:36.4258,COMPLETED
+8,demo_sam_01ca5efe,demo_omar_01ca5efe,271.33,[agent-demo:01ca5efe:008] Dinner split,8,2026-11-29T11:17:37.431362,COMPLETED
+9,demo_nina_01ca5efe,demo_alex_01ca5efe,308.52,[agent-demo:01ca5efe:009] Travel reimbursement,9,2026-11-29T11:17:38.242442,COMPLETED
+10,demo_omar_01ca5efe,demo_maya_01ca5efe,345.71,[agent-demo:01ca5efe:010] Subscription share,10,2026-11-29T11:17:39.13333,COMPLETED
+11,demo_alex_01ca5efe,demo_nina_01ca5efe,382.90,[agent-demo:01ca5efe:011] Utilities contribution,11,2026-11-29T11:17:40.035983,COMPLETED
+12,demo_maya_01ca5efe,demo_omar_01ca5efe,32.09,[agent-demo:01ca5efe:012] Dinner split,12,2026-11-29T11:17:40.832081,COMPLETED
+13,demo_sam_01ca5efe,demo_alex_01ca5efe,69.28,[agent-demo:01ca5efe:013] Travel reimbursement,13,2026-11-29T11:17:41.632471,COMPLETED
+14,demo_nina_01ca5efe,demo_maya_01ca5efe,106.47,[agent-demo:01ca5efe:014] Subscription share,14,2026-11-29T11:17:42.440725,COMPLETED
+15,demo_omar_01ca5efe,demo_sam_01ca5efe,143.66,[agent-demo:01ca5efe:015] Gift contribution,15,2026-11-29T11:17:43.231562,COMPLETED
+16,demo_alex_01ca5efe,demo_omar_01ca5efe,180.85,[agent-demo:01ca5efe:016] Dinner split,16,2026-11-29T11:17:44.032123,COMPLETED
+17,demo_maya_01ca5efe,demo_alex_01ca5efe,217.04,[agent-demo:01ca5efe:017] Travel reimbursement,17,2026-11-29T11:17:44.935938,COMPLETED
+18,demo_sam_01ca5efe,demo_maya_01ca5efe,254.23,[agent-demo:01ca5efe:018] Subscription share,18,2026-11-29T11:17:45.725291,COMPLETED
+19,demo_nina_01ca5efe,demo_sam_01ca5efe,291.42,[agent-demo:01ca5efe:019] Gift contribution,19,2026-11-29T11:17:46.529691,COMPLETED
+20,demo_omar_01ca5efe,demo_nina_01ca5efe,328.61,[agent-demo:01ca5efe:020] Shared purchase refund,20,2026-11-29T11:17:47.331614,COMPLETED
+21,demo_alex_01ca5efe,demo_maya_01ca5efe,365.80,[agent-demo:01ca5efe:021] Travel reimbursement,21,2026-11-29T11:17:48.133156,COMPLETED
+22,demo_maya_01ca5efe,demo_sam_01ca5efe,15.99,[agent-demo:01ca5efe:022] Subscription share,22,2026-11-29T11:17:48.923212,COMPLETED
+23,demo_sam_01ca5efe,demo_nina_01ca5efe,52.18,[agent-demo:01ca5efe:023] Gift contribution,23,2026-11-29T11:17:49.838553,COMPLETED
+24,demo_nina_01ca5efe,demo_omar_01ca5efe,89.37,[agent-demo:01ca5efe:024] Shared purchase refund,24,2026-11-29T11:17:50.732603,COMPLETED
+25,demo_omar_01ca5efe,demo_alex_01ca5efe,126.56,[agent-demo:01ca5efe:025] Weekend activity split,25,2026-11-29T11:17:51.535877,COMPLETED
+26,demo_alex_01ca5efe,demo_sam_01ca5efe,163.75,[agent-demo:01ca5efe:026] Subscription share,26,2026-11-29T11:17:52.829556,COMPLETED
+27,demo_maya_01ca5efe,demo_nina_01ca5efe,200.94,[agent-demo:01ca5efe:027] Gift contribution,27,2026-11-29T11:17:54.532608,COMPLETED
+28,demo_sam_01ca5efe,demo_omar_01ca5efe,237.13,[agent-demo:01ca5efe:028] Shared purchase refund,28,2026-11-29T11:17:55.736371,COMPLETED
+29,demo_nina_01ca5efe,demo_alex_01ca5efe,274.32,[agent-demo:01ca5efe:029] Weekend activity split,29,2026-11-29T11:17:56.630735,COMPLETED
+30,demo_omar_01ca5efe,demo_maya_01ca5efe,311.51,[agent-demo:01ca5efe:030] Internet bill share,30,2026-11-29T11:17:57.429723,COMPLETED
+31,demo_alex_01ca5efe,demo_nina_01ca5efe,348.70,[agent-demo:01ca5efe:031] Gift contribution,31,2026-11-29T11:17:58.232574,COMPLETED
+32,demo_maya_01ca5efe,demo_omar_01ca5efe,385.89,[agent-demo:01ca5efe:032] Shared purchase refund,32,2026-11-29T11:17:59.226771,COMPLETED
+33,demo_sam_01ca5efe,demo_alex_01ca5efe,35.08,[agent-demo:01ca5efe:033] Weekend activity split,33,2026-11-29T11:17:59.939438,COMPLETED
+34,demo_nina_01ca5efe,demo_maya_01ca5efe,72.27,[agent-demo:01ca5efe:034] Internet bill share,34,2026-11-29T11:18:00.730992,COMPLETED
+35,demo_omar_01ca5efe,demo_sam_01ca5efe,109.46,[agent-demo:01ca5efe:035] Groceries reimbursement,35,2026-11-29T11:18:01.531516,COMPLETED
+36,demo_alex_01ca5efe,demo_omar_01ca5efe,146.65,[agent-demo:01ca5efe:036] Shared purchase refund,36,2026-11-29T11:18:02.330644,COMPLETED
+37,demo_maya_01ca5efe,demo_alex_01ca5efe,183.84,[agent-demo:01ca5efe:037] Weekend activity split,37,2026-11-29T11:18:03.032645,COMPLETED
+38,demo_sam_01ca5efe,demo_maya_01ca5efe,220.03,[agent-demo:01ca5efe:038] Internet bill share,38,2026-11-29T11:18:03.845764,COMPLETED
+39,demo_nina_01ca5efe,demo_sam_01ca5efe,257.22,[agent-demo:01ca5efe:039] Groceries reimbursement,39,2026-11-29T11:18:04.734312,COMPLETED
+40,demo_omar_01ca5efe,demo_nina_01ca5efe,294.41,[agent-demo:01ca5efe:040] Rent share,40,2026-11-29T11:18:05.628628,COMPLETED
+41,demo_alex_01ca5efe,demo_maya_01ca5efe,331.60,[agent-demo:01ca5efe:041] Weekend activity split,41,2026-11-29T11:18:06.33372,COMPLETED
+42,demo_maya_01ca5efe,demo_sam_01ca5efe,368.79,[agent-demo:01ca5efe:042] Internet bill share,42,2026-11-29T11:18:07.131878,COMPLETED
+43,demo_sam_01ca5efe,demo_nina_01ca5efe,18.98,[agent-demo:01ca5efe:043] Groceries reimbursement,43,2026-11-29T11:18:07.935674,COMPLETED
+44,demo_nina_01ca5efe,demo_omar_01ca5efe,55.17,[agent-demo:01ca5efe:044] Rent share,44,2026-11-29T11:18:08.737811,COMPLETED
+45,demo_omar_01ca5efe,demo_alex_01ca5efe,92.36,[agent-demo:01ca5efe:045] Utilities contribution,45,2026-11-29T11:18:09.73172,COMPLETED
+46,demo_alex_01ca5efe,demo_sam_01ca5efe,129.55,[agent-demo:01ca5efe:046] Internet bill share,46,2026-11-29T11:18:10.525024,COMPLETED
+47,demo_maya_01ca5efe,demo_nina_01ca5efe,166.74,[agent-demo:01ca5efe:047] Groceries reimbursement,47,2026-11-29T11:18:11.434368,COMPLETED
+48,demo_sam_01ca5efe,demo_omar_01ca5efe,203.93,[agent-demo:01ca5efe:048] Rent share,48,2026-11-29T11:18:12.239165,COMPLETED
+49,demo_nina_01ca5efe,demo_alex_01ca5efe,240.12,[agent-demo:01ca5efe:049] Utilities contribution,49,2026-11-29T11:18:13.040167,COMPLETED
+50,demo_omar_01ca5efe,demo_maya_01ca5efe,277.31,[agent-demo:01ca5efe:050] Dinner split,50,2026-11-29T11:18:13.839456,COMPLETED

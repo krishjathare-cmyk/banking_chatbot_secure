@@ -13,6 +13,7 @@ import java.util.Map;
 public class HealthController {
 
     @GetMapping
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
     public ResponseEntity<Map<String, Object>> healthCheck() {
         Map<String, Object> response = new HashMap<>();
         response.put("status", "UP");
@@ -20,4 +21,4 @@ public class HealthController {
         response.put("timestamp", System.currentTimeMillis());
         return ResponseEntity.ok(response);
     }
-} 
+}

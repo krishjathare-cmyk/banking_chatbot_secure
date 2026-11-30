@@ -1,8 +1,35 @@
-<div class="app-container">
-  <header>
-    <h1>Bank App</h1>
-  </header>
-  <main>
-    <router-outlet></router-outlet>
-  </main>
+<div class="portal">
+  @if(api.user(); as user) {
+    @if(menuOpen()) { <button class="menu-shade" aria-label="Close navigation" (click)="menuOpen.set(false)"></button> }
+    <aside class="sidebar" [class.open]="menuOpen()">
+      <a class="brand" routerLink="/dashboard" (click)="menuOpen.set(false)"><span class="brand-mark">s</span>SecureBank<span class="brand-dot"></span></a>
+      <div class="workspace-label"><span class="small-dot"></span> PERSONAL BANKING</div>
+      <nav aria-label="Main navigation">
+        @for(group of navigation; track group.label) { <p class="nav-caption">{{group.label}}</p>
+          @for(link of group.links; track link.path) { <a class="nav-link" [routerLink]="'/' + link.path" routerLinkActive="active" (click)="menuOpen.set(false)"><span class="nav-icon" aria-hidden="true">{{link.icon}}</span>{{link.label}}<span class="nav-arrow" aria-hidden="true">↗</span></a> }
+        }
+      </nav>
+      <div class="sidebar-bottom"><div class="demo-label"><span class="small-dot"></span> SIMULATION WORKSPACE</div><p>Fictional funds.<br>Real possibilities to explore.</p></div>
+      <button class="profile-button" (click)="logout()" aria-label="Sign out"><span class="avatar">{{user.username.slice(0,2).toUpperCase()}}</span><span><strong>{{user.username}}</strong><small>Sign out of your account</small></span><span aria-hidden="true">↪</span></button>
+    </aside>
+  }
+  <div [class.main-frame]="api.user() !== null" [hidden]="!api.ready()">
+    @if(api.user(); as user) {
+      <header class="topbar"><div class="topbar-left"><button class="menu-toggle icon-button" aria-label="Open navigation" (click)="menuOpen.set(true)">☰</button><span class="breadcrumb">Personal <span>/</span> Your banking workspace</span></div><div class="topbar-right"><span class="session-indicator"><span class="small-dot"></span> Session active</span><a class="icon-button" routerLink="/notifications" aria-label="View notifications">◌</a><span class="avatar small">{{user.username.slice(0,2).toUpperCase()}}</span></div></header>
+    }
+    <main [class.content]="api.user() !== null"><router-outlet></router-outlet></main>
+    @if(api.user()) { <footer class="portal-footer"><span>© 2026 SecureBank · A banking simulation</span><span>All balances, rates and products are fictional.</span></footer> }
+  </div>
 </div>
+@if(!api.ready()) { <div class="connecting"><span class="brand-mark">s</span><p>Connecting to your banking workspace…</p><span class="loading-dot"></span></div> }
+@if(confirm.toast()) { <div class="toast-message" role="status"><span>✓</span>{{confirm.toast()}}<button aria-label="Dismiss message" (click)="confirm.toast.set('')">×</button></div> }
+@if(confirm.pending(); as action) {
+  <div class="modal-backdrop" (click)="confirm.cancel()">
+    <section class="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" tabindex="-1" (click)="$event.stopPropagation()" (keydown.escape)="confirm.cancel()" (keydown.tab)="trapFocus($event)">
+      <span class="modal-symbol" aria-hidden="true">◇</span><p class="eyebrow">REVIEW YOUR REQUEST</p>
+      <h2 id="confirm-title">{{action.title}}</h2><p class="confirmation-detail">{{action.detail}}</p><p class="muted small">This action affects your simulated banking records.</p>
+      @if(confirm.error()) { <div class="error-box" role="alert">{{confirm.error()}}</div> }
+      <div class="modal-actions"><button class="button secondary" (click)="confirm.cancel()" [disabled]="confirm.busy()">Cancel</button><button class="button primary" (click)="confirm.run()" [disabled]="confirm.busy()">{{confirm.busy() ? 'Processing…' : 'Confirm request'}}</button></div>
+    </section>
+  </div>
+}

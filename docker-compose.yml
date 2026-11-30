@@ -1,39 +1,36 @@
-version: '3.8'
-
+name: securebank-local
 services:
-  # Spring Boot Backend
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: bank-app-backend
-    ports:
-      - "8080:8080"
+  database:
+    image: postgres:16
     environment:
-      # Connect to host PostgreSQL (not Docker container)
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/bankApp
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=password
-      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
-      - SPRING_JPA_SHOW_SQL=true
-    networks:
-      - bank-network
-    restart: unless-stopped
-
-  # Angular Frontend
+      POSTGRES_DB: securebank
+      POSTGRES_USER: securebank
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD in a local .env file}
+    volumes: [securebank-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securebank -d securebank"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  backend:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/securebank
+      SPRING_DATASOURCE_USERNAME: securebank
+      SPRING_DATASOURCE_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD}
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    ports: ["127.0.0.1:${LOCAL_API_PORT:-8080}:8080"]
   frontend:
     build:
       context: ./bank-app-frontend
-      dockerfile: Dockerfile
-    container_name: bank-app-frontend
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
-    networks:
-      - bank-network
-    restart: unless-stopped
-
-networks:
-  bank-network:
-    driver: bridge 
+      args:
+        API_BASE_URL: ${API_BASE_URL:-https://banking-chatbot-secure.onrender.com}
+    depends_on: [backend]
+    environment:
+      BANK_API_ORIGIN: http://backend:8080
+    ports: ["127.0.0.1:${LOCAL_WEB_PORT:-8081}:8081"]
+volumes:
+  securebank-data:

@@ -1,9 +1,14 @@
 {
   "name": "banking-chatbot-secure",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-29",
   "workers_dev": true,
   "assets": {
     "directory": "./dist/bank-app-frontend",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*"
+    ]
   }
 }
