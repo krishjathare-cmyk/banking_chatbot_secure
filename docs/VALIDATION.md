@@ -8,7 +8,7 @@ These results cover the local bank application. All writes used isolated Docker 
 | --- | --- | --- |
 | Maven verification | 24 tests passed | Authentication, expiry/revocation, ownership, validation, exact money, idempotency, concurrent transfers, cards, loans, savings and HTTP security |
 | Gateway unit tests | 10 tests passed | Token redaction, cookie flags, CSRF, header forwarding, redirect rejection, size bounds and upstream failures |
-| Browser workflows | 16 checks passed | Desktop/mobile login, session restore, ownership, CSRF, transfers, card controls/purchases/repayment, loan lifecycle, savings, support, notifications, terms, audit and logout |
+| Browser workflows | 16 checks passed | Login layout under the deployed CSP, desktop/mobile login, session restore, ownership, CSRF, transfers, card controls/purchases/repayment, loan lifecycle, savings, support, notifications, terms, audit and logout |
 | Actual PostgreSQL API checks | 5 checks passed | Concurrent overspending, concurrent idempotent retries, opposite-direction transfers, customer isolation and logout revocation |
 | Legacy money migration rehearsal | Passed | Float-to-numeric conversion and backend restart preserved account, identity and transaction fingerprints and product record counts |
 | Frontend production build | Passed | Angular AOT build; approximately 399.18 kB initial raw output, 102.33 kB estimated transfer |
@@ -16,6 +16,8 @@ These results cover the local bank application. All writes used isolated Docker 
 | npm dependency audit | 0 known vulnerabilities reported | The installed frontend dependency tree at validation time |
 
 The final browser report contained no browser page errors and no HTTP 5xx responses. Browser tests use a fresh customer for financial workflows, so repeated runs do not consume the six seeded customers' portfolios.
+
+The preview now applies the asset headers from the built _headers file, including the same Content Security Policy as Cloudflare. The login check verifies computed layout and button styling while this policy is active. Production critical-CSS inlining is disabled so stylesheet activation does not depend on an inline script blocked by script-src 'self'. The remaining CSS and JavaScript optimizations stay enabled.
 
 The PostgreSQL checks caught an ORM locking issue that the H2 tests did not expose. Locking an identity through an eager entity relationship also locked its account before the intended account order. The corrected mutation boundary explicitly locks only the identity row; transfers then lock accounts in account-ID order. The regression checks passed on PostgreSQL after the correction.
 

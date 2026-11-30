@@ -6,6 +6,16 @@ import { createBankGateway } from '../src/worker.js';
 import { BANK_API_ORIGIN } from '../.cloudflare/backend.mjs';
 const root = resolve('dist/bank-app-frontend');
 const gateway = createBankGateway(process.env.BANK_API_ORIGIN || BANK_API_ORIGIN);
+// Match the deployed asset security headers, including the CSP, during local checks.
+const headerRules = [];
+for (const line of (await readFile(resolve(root,'_headers'),'utf8')).split(/\r?\n/)) {
+  if (!line.trim() || line.trimStart().startsWith('#')) continue;
+  if (line.startsWith('/')) headerRules.push({path:line.trim(),headers:[]});
+  else {
+    const header = line.match(/^\s+([^:]+):\s*(.*)$/);
+    if (header && headerRules.length) headerRules.at(-1).headers.push([header[1],header[2]]);
+  }
+}
 const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json','.txt':'text/plain'};
 const env = {ASSETS:{async fetch(request) {
   let path;
@@ -15,7 +25,14 @@ const env = {ASSETS:{async fetch(request) {
   let file = path;
   try { if (!(await stat(file)).isFile()) file=resolve(root,'index.html'); }
   catch { if (extname(path)) return new Response('Not found',{status:404}); file=resolve(root,'index.html'); }
-  return new Response(await readFile(file),{headers:{'Content-Type':mime[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'}});
+  const headers = new Headers({'Content-Type':mime[extname(file)] || 'application/octet-stream','Cache-Control':'no-store'});
+  const pathname = new URL(request.url).pathname;
+  for (const rule of headerRules) {
+    if (rule.path.endsWith('*') ? pathname.startsWith(rule.path.slice(0,-1)) : pathname === rule.path) {
+      for (const [name,value] of rule.headers) headers.set(name,value);
+    }
+  }
+  return new Response(await readFile(file),{headers});
 }}};
 http.createServer(async (incoming,outgoing) => {
   try {

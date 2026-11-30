@@ -50,9 +50,12 @@ async function login(account=user,expected='/dashboard') {
 }
 const cash=async()=>Number((await uiApi('/accounts/me')).balance);
 try {
-  await check('bank login renders without external assets',async()=>{
-    await page.goto(UI+'/login');
+  await check('bank login loads its layout under the deployed security policy without external assets',async()=>{
+    const response=await page.goto(UI+'/login');
+    assert.match(response.headers()['content-security-policy'] || '', /script-src 'self'/);
     await page.getByLabel('Username',{exact:true}).waitFor();
+    assert.equal(await page.locator('.auth-layout').evaluate(element=>getComputedStyle(element).display),'grid');
+    assert.ok(await page.getByRole('button',{name:/Sign in securely/}).evaluate(element=>parseFloat(getComputedStyle(element).minHeight)>=44));
     await page.screenshot({path:'/artifacts/login-desktop.png',fullPage:true});
   });
   await check('hosted login uses an HttpOnly cookie and exposes no bearer token',async()=>{
